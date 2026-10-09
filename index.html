@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adoptable Kitties Alignment Grid</title>
+
+    <meta property="og:title" content="Interactive 3.3 Grid" />
+    <meta property="og:description" content="Click on any image tile to reveal details of an adoptable being, if you dare" />
+    <meta property="og:image" content="https://my-domain.com/pathtogridpreview.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Times New Roman", Times New Roman, serif;
+            background: #121212;
+            color: #fff;
+            margin: 0;
+            padding: 16px;
+        }
+
+        /* maintains 3x3 layout across all mobile & desktop screen sizes*/
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            aspect-ration: 1 / 1; /*keeps tiles square*/
+            background: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Animated Backdrop Overlay */
+        .modal {
+            display: flex;
+            visibility: hidden;
+            opacity: 0;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 1000;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Animated pop-in card */
+        .modal-content {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #242424;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba (0,0,0,0.6);
+            transform: scale(0.85);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 12px 16px;
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+
+        .back-btn {
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .back-btn:hover { background: #444; }
+
+        .modal-body { padding: 20px; }
+        .modal-body img {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .grid { gap: 6px; }
+            .modal-body { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+<h1><span style="text-decoration: line-through;">Dragons!</span> Kitties for Adoption</h1>
+<h2>Click on a tile to learn more, if you dare.</h2>
+    <p>Jk, they're awesome and will make a lovely addition to your family, protecting your soul and home as a bonus (it is their karma).</p>
+    <div class="grid">
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Vaquita aka The ~6-lb Lion' , 'Look at this girl - she\'s fierce! And really sweet. Vaquita always wants to know what you\'re up to, so she can protect you properly. She desperately wants to play with the dog, but he\'s not having it lol.')">
+             <img src="https://via.placeholder.com/400x400" title="Chaotic Good" alt="Vaquita, Chaotic Good">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Peanut' , 'This lil dude is cute, cuddly (especially when sleepy) and fun! Peanut gets along with everyone and LOVES Calico\'s babies (he is a little rough with them still, although they are getting the hang of swatting him). Highly treat-motivated, Peanut will fall in love with anyone offering a pile of Temptations/Dreamies.')">
+            <img src="https://via.placeholder.com/400x400" title="Chaotic Sweet" alt="Peanut, Chaotic Sweet">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Tweedy' , 'So gentle and calm, you\'ll be like, is he even a kitten?? Yes, he\'s less than 7mo old. Tweedy loves to play, birdwatch, rest, and eat in equal measure. He also enjoys pets and a chat at regular intervals, and he gets along with everyone.')">
+            <img src="https://via.placeholder.com/400x400" title="Lawful Good" alt="Tweedy, Lawful Good">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Star' , 'TOTAL lovebug. With a name like Star, you might expect a diva, but he\'s an affectionate and humble gent. If you\'ve always wanted a small furry friend who is both enamored with you AND a heater/lap cat, Star is the guy for you.')">
+            <img src="https://via.placeholder.com/400x400" title="Lawful Velcro" alt="Star, Lawful Velcro">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Charlie' , 'aka Charles in Charge (jk, he\'s super gentle). Don\'t let his serious mug fool you - the boy is a shy snugglebug. He appreciates his feeders/petters (that\'s people) and other cats, respects the dog, and still enjoys his personal space when it\'s time for real sleep.')">
+            <img src="https://via.placeholder.com/400x400" title="Chaotic Biscuit Maker" alt="Charlie, Chaotic Biscuit Maker">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Henry' , 'Very shy, but chill and brave. Henry will open his heart and trust a patient and quiet individual or couple. He LOVES the outdoors, other cats, and he doesn\'t mind dogs! That said, he is very averse to being in carriers/small enclosures, so if you can catch him (and are generous with treats), you will win his heart AND respect. :D')">
+            <img src="https://via.placeholder.com/400x400" title="Lawful Sus" alt="Henry, Lawful Sus">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Calico, True Neutral or True-tral' , 'aka Mother of Kittens, aka Unaliver of Blue Jays <- got too close to her babies! Probably best for her to be indoors or in a catio-type enclosure when outdoors in order to keep her safe and blue jays, alive (or any type of Corvid really). Calico is True Neutral, because in all her 5 years, she has been a community kitty living outdoors and having more litters of kittens than she probably dreamed of. With patience, my mom and I have gained her trust enough to bring Calico and her babies inside our home. She has grown to enjoy pets and affection, and will no doubt be a wonderful companion to a person who is willing to go slow with her.')">
+            <img src="https://via.placeholder.com/400x400" title="Coming this Autumn: Truetral" alt="Available Soon: Calico, the Truetral">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'Calico\'s Babies, Lawful Evil' , 'joking yall, they\'re obviously Chaotic Neutral for now (like most 8-week olds)! That said, these guys and one girl are playful as heck! They enjoy cuddles, are extremely food-motivated, and will climb each other and you for Churus.')">
+            <img src="https://via.placeholder.com/400x400" title="Coming Soon: Calico's Babies" alt="Available Soon: Calico's Babies">
+        </div>
+        <div class="card" onclick="openModal('https://via.placeholder.com/800x500', 'More pics' , 'And videos!')">
+            <img src="https://via.placeholder.com/400x400" title="Click for more pics and videos" alt="Click for more pics and videos">
+        </div>
+    </div>
+
+    <div id="modal" class="modal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <button class="back-btn" onclick="closeModal()">&#8592; Back to Grid</button>
+            </div>
+            <div class="modal-body">
+                <img id="modal-img" src="" alt="Expanded View">
+                <h2 id="modal-title" style="margin-top:0;"></h2>
+                <p id="modal-desc" style="color: #ccc; line-height: 1.5;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(imgUrl, title, description) {
+            document.getElementById('modal-img').src = imgUrl;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = description;
+
+            const modal = document.getElementById('modal');
+            modal.classList.add('active');
+
+            // Intercept navigation so native phone/browser back button closes modal
+            history.pushState({ modalOpen: true}, '');
+        }
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            if (modal.classList.contains('active')) {
+                modal.classList.remove('active');
+                if (history.state && history.state.modalOpen) {
+                    history.back();
+                }
+            }
+        }
+
+        // Listens for browser back button swipe/click
+        window.addEventListener('popstate', () => {
+            document.getElementById('modal').classList.remove('active');
+        });
+    </script>
+<p>Delivery available anywhere in Texas and neighboring states! 512-296-1298</p>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adoptable Kitty Gallery and Important Info</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, sans-serif; background: #111; color: #eee; padding: 2rem; }
+
+        .indented {
+        padding-inline-start: 40px;
+        }
+
+        .back-home {
+          display: inline-block;
+          padding: 10px 20px;
+          background-color: #fff;
+          color: #333;
+          text-decoration: none;
+          border-radius: 5px;
+          margin: 20px 0;
+        }
+
+        .back-home:hover {
+          background-color: #444;
+        }
+
+        .gallery {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          gap: 1rem;
+        }
+
+        .gallery-item {
+          cursor: pointer;
+          border-radius: 8px;
+          overflow: hidden;
+          position: relative;
+          aspect-ratio: 4/3;
+          background: #222;
+        }
+
+        .gallery-item img,
+        .gallery-item video {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transition: transform 0.2s;
+        }
+
+        .gallery-item:hover img,
+        .gallery-item:hover video { transform: scale(1.05); }
+
+        .gallery-item .label {
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          padding: 0.5rem;
+          background: linear-gradient(transparent, rgba(0,0,0,0.8));
+          font-size: 0.85rem;
+        }
+
+        .gallery-item .play-icon {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          font-size: 2.5rem;
+          opacity: 0.8;
+          pointer-events: none;
+        }
+
+        /* Lightbox */
+        .lightbox {
+          display: none;
+          position: fixed;
+          inset: 0;
+          background: rgba(0,0,0,0.95);
+          z-index: 1000;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+        }
+
+        .lightbox.active { display: flex; }
+
+        .lightbox-content {
+          max-width: 90vw;
+          max-height: 80vh;
+          border-radius: 8px;
+        }
+
+        .lightbox img {
+          max-width: 90vw;
+          max-height: 80vh;
+          object-fit: contain;
+          border-radius: 8px;
+        }
+
+        .lightbox video {
+          max-width: 90vw;
+          max-height: 80vh;
+          border-radius: 8px;
+        }
+
+        .lightbox .label {
+          margin-top: 1rem;
+          font-size: 1rem;
+          color: #ccc;
+        }
+
+        .lightbox .close {
+          position: absolute;
+          top: 1rem;
+          right: 1.5rem;
+          font-size: 2rem;
+          cursor: pointer;
+          color: #fff;
+          background: none;
+          border: none;
+        }
+    </style>
+</head>
+<body>
+<a href="index.html" class="back-home">&#8592; Back to Alignment Grid</a>
+<br>
+<h1>More information, including sheets for each catto, more pics, and adoption steps</h1>
+<p>Note: Sometimes younger kitties benefit from being adopted in multiples, which can help them adjust easier. In their info sheets, we include suggesting "pairings", ie, their current bestie(s).</p>
+<br>
+<h2>Steps to adopting your catto(s)</h2>
+<ol class="indented">
+    <li>Download <a href="assets/Adoption-Application_Clyde-Cattos.pdf" target="_blank" rel="noopener noreferrer">our one-page pdf application</a>. </li>
+    <li>Complete the application (if you need more space, please include in your email message in the next step or create a second page).</li>
+    <li>Email your application to <a href="mailto:clydecattos@gmail.com?subject=Application%20for%20adoption">clydecattos@gmail.com</a>.</li>
+    <li>We review your application, and get back to you within 48 hours and let you know if you move to the next step. If yes,</li>
+    <li>Phone interview!</li>
+    <li>We get back to you within 48 hours of the phone interview, and let you know if you move to the next step. If yes,</li>
+    <li>We schedule a home visit/tentative adoption day! Before our arrival, you'll want to prepare a safe, calm space for catto. See <a href="https://www.adoptapet.com/blog/behavior-training/preparing-cat-safe-room" target="_blank" title="adoptapet.com | A Guide to Preparing a Cat Safe Room" rel="noopener noreferrer">this article</a> and <a href="https://www.safehavenforcats.org/news/preparing-kittys-space-in-advance/" target="_blank" title="safehavenforcats.org | Preparing Kitty’s Space in Advance" rel="noopener noreferrer">this article</a> for really great tips. Then if all goes well...</li>
+    <li>Congratulations! You're catto stays and is a part of your family forever!!</li>
+</ol>
+<br>
+<p>Do reach out if you have questions, we'll do our best to get back to you within 24 hours. Thanks!!</p>
+<br>
+<h2>On to the pics and info sheets!</h2>
+
+<div class="gallery" id="gallery"></div>
+
+<div class="lightbox" id="lightbox">
+    <button class="close" id="lb-close">&times;</button>
+    <div id="lb-content"></div>
+    <div class="label" id="lb-label"></div>
+</div>
+
+<script>
+    // ─── Your media items ───────────────────────────────────────
+    const items = [
+      { type: 'image', thumb: 'thumbs/beach.jpg',   full: 'full/beach.jpg',   label: 'Beach at sunset' },
+      { type: 'image', thumb: 'thumbs/mountain.jpg', full: 'full/mountain.jpg', label: 'Mountain trail' },
+      { type: 'video', thumb: 'thumbs/surf_t.jpg',  full: 'full/surf.mp4',    label: 'Surfing clip' },
+      { type: 'image', thumb: 'thumbs/city.jpg',    full: 'full/city.jpg',    label: 'City skyline' },
+      { type: 'video', thumb: 'thumbs/drone_t.jpg', full: 'full/drone.mp4',   label: 'Drone footage' },
+    ];
+
+    // ─── Build the gallery grid ─────────────────────────────────
+    const gallery = document.getElementById('gallery');
+
+    items.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'gallery-item';
+
+      if (item.type === 'image') {
+        div.innerHTML = `<img src="${item.thumb}" alt="${item.label}" loading="lazy">`;
+      } else {
+        div.innerHTML = `
+          <video src="${item.thumb}" muted preload="metadata"></video>
+          <span class="play-icon">▶</span>`;
+      }
+
+      const label = document.createElement('div');
+      label.className = 'label';
+      label.textContent = item.label;
+      div.appendChild(label);
+
+      div.addEventListener('click', () => openLightbox(i));
+      gallery.appendChild(div);
+    });
+
+    // ─── Lightbox logic ─────────────────────────────────────────
+    const lightbox  = document.getElementById('lightbox');
+    const lbContent = document.getElementById('lb-content');
+    const lbLabel   = document.getElementById('lb-label');
+
+    function openLightbox(i) {
+      const item = items[i];
+      lbContent.innerHTML = '';
+
+      if (item.type === 'image') {
+        const img = document.createElement('img');
+        img.src = item.full;
+        img.alt = item.label;
+        lbContent.appendChild(img);
+      } else {
+        const vid = document.createElement('video');
+        vid.src = item.full;
+        vid.controls = true;
+        vid.autoplay = true;
+        lbContent.appendChild(vid);
+      }
+
+      lbLabel.textContent = item.label;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      // Stop any playing video
+      const vid = lbContent.querySelector('video');
+      if (vid) vid.pause();
+    }
+
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+</script>
+</body>
+</html>
